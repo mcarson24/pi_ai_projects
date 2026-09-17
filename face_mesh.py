@@ -2,16 +2,18 @@ from Camera import *
 from objects.Objects import Circle, FPSDisplay
 from Drawer import *
 import mediapipe as mp
+import config
 
 INITIAL_WIDTH=1280
 INITIAL_HEIGHT=720
+WEBCAM=config.CAMS['WEBCAM']
 
 camera = Camera(1, [
     Canvas('Face', INITIAL_WIDTH, INITIAL_HEIGHT, [FPSDisplay()]),
     Canvas('Face Mesh', int(INITIAL_WIDTH / 2), int(INITIAL_HEIGHT / 2), coordinates=[100 + INITIAL_WIDTH, 100])
 ])
 
-webCam = cv2.VideoCapture(16)
+webCam = cv2.VideoCapture(WEBCAM)
 webCam.set(cv2.CAP_PROP_FRAME_WIDTH, INITIAL_WIDTH / 2)
 webCam.set(cv2.CAP_PROP_FRAME_HEIGHT, INITIAL_HEIGHT / 2)
 webCam.set(cv2.CAP_PROP_FPS, 30)
