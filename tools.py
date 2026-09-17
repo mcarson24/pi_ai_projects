@@ -1,0 +1,1 @@
+quit_commands = { 'off', 'quit', 'exit', 'bye', 'goodbye', 'stop' }

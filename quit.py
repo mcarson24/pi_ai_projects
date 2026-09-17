@@ -1,0 +1,1 @@
+commands = ['off', 'quit', 'leave', 'bye', 'goodbye', 'exit', 'terminate', 'kill', 'end']
