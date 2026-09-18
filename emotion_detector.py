@@ -1,13 +1,16 @@
 from Camera import *
 import mediapipe as mp
 import config
-from objects.Objects import Text
+from objects.Canvas import *
+from objects.Objects import Circle, Text
 from Drawer import *
 
 INITIAL_WIDTH=1280
 INITIAL_HEIGHT=720
 
-camera = Camera(config.CAMS['PICAM'])
+camera = Camera(config.CAMS['PICAM'],[
+    Canvas('Main', INITIAL_WIDTH, INITIAL_HEIGHT),
+])
 
 faceMesh = mp.solutions.face_mesh.FaceMesh(
     max_num_faces=1,
@@ -15,6 +18,8 @@ faceMesh = mp.solutions.face_mesh.FaceMesh(
     min_detection_confidence=.5,
     min_tracking_confidence=.5
 )
+
+faceDetect = mp.solutions.face_detection.FaceDetection(min_detection_confidence=.8)
 
 face_points = {
     'left_eyebrow_peak': 282,
@@ -31,22 +36,40 @@ face_points = {
     'mouth_right': 61,  # Right corner of mouth
     'upper_lip': 13,  # Upper lip center
     'lower_lip': 14,  # Lower lip center
+    'face_top': 10,
+    'face_bottom': 152
 }
-def eyebrow_raise(points):
-    return  points[face_points['left_eye_center']][1] - points[face_points['left_eyebrow_peak']][1]
+
+emotions = {
+    'happy': {
+        'mouth_distance': 160
+    }
+}
+
+def face_height(points):
+    return points[face_points['face_bottom']][1] - points[face_points['face_top']][1]
+
+def eyebrow_height(points):
+    left_height = ((points[face_points['left_eye_center']][1] - points[face_points['left_eye_upper']][1]) / face_height(points) * 100)
+    right_height = ((points[face_points['right_eye_center']][1] - points[face_points['right_eye_upper']][1]) /  face_height(points) * 100)
+    return (left_height + right_height) / 2
+
+def mouth_height(points):
+    return points[face_points['lower_lip']][1] - points[face_points['upper_lip']][1]
+
+def mouth_width(points):
+    return points[face_points['mouth_left']][0] - points[face_points['mouth_right']][0]
 
 def run(camera):
     camera.canvases[0].frame = camera.cam.capture_array()
 
     results = faceMesh.process(cv2.cvtColor(camera.canvases[0].frame, cv2.COLOR_BGR2RGB))
 
+    # The distances (eyebrow height, mouth width, mouth height) can be measured as a fraction of the width or height of the face.
     if results.multi_face_landmarks:
-        draw = Drawer()
         points = []
-        # draw('tesselation', camera.canvases[0].frame, results.multi_face_landmarks[0])
         for landmark in results.multi_face_landmarks[0].landmark:
-            points.append((landmark.x * INITIAL_WIDTH, landmark.y * INITIAL_HEIGHT))
-        print(face_points.values())
+            points.append((landmark.x *INITIAL_WIDTH, landmark.y * INITIAL_HEIGHT))
 
         for i, point in enumerate(points):
             if i in face_points.values():
@@ -57,8 +80,6 @@ def run(camera):
                         'fontScale': .85
                     })
                 )
-        # print((points[52][0] * INITIAL_WIDTH, points[52][1] * INITIAL_HEIGHT), (points[282][0] * INITIAL_WIDTH, points[282][1] * INITIAL_HEIGHT))
-        # print(eyebrow_raise(points))
     camera.canvases[0].show(frames_count=camera.frames_count)
 
 try:
