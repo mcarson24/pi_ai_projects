@@ -24,18 +24,19 @@ faceMesh = mp.solutions.face_mesh.FaceMesh(
     min_detection_confidence=.8,
     min_tracking_confidence=.5
 )
-
-
 def run(camera):
     camera.canvases[0].frame = camera.cam.capture_array()
     _, camera.canvases[1].frame = webCam.read()
-    face_mesh = faceMesh.process(cv2.cvtColor(camera.canvases[0].frame, cv2.COLOR_BGR2RGB))
-    if face_mesh.multi_face_landmarks:
 
+    face_mesh = faceMesh.process(cv2.cvtColor(camera.canvases[0].frame, cv2.COLOR_BGR2RGB))
+
+    if face_mesh.multi_face_landmarks:
+        draw = Drawer()
         for face in face_mesh.multi_face_landmarks:
-            Drawer.draw('tesselation', camera.canvases[1].frame, face, color=(175,225,225), thickness=1)
-            Drawer.draw('contours', camera.canvases[1].frame, face, color=(0,255,0), thickness=3)
-            Drawer.draw('ireses', camera.canvases[1].frame, face, color=(150,150,0), thickness=5)
+            draw('tesselation', camera.canvases[1].frame, face, color=(175,225,225), thickness=1)
+            draw('contours', camera.canvases[1].frame, face, color=(0,255,0), thickness=3)
+            draw('ireses', camera.canvases[1].frame, face, color=(150,150,0), thickness=5)
+            draw('tesselation', camera.canvases[0].frame, face, color=(0,0,0), thickness=1)
        
     camera.canvases[0].show(frames_count=camera.frames_count)
     camera.canvases[1].show()

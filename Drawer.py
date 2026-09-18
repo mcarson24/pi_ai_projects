@@ -1,21 +1,22 @@
 import mediapipe as mp
 
 class Drawer:
-    drawer = mp.solutions.drawing_utils
-    mesh = mp.solutions.face_mesh
+    def __init__(self):
+        self.drawer = mp.solutions.drawing_utils
+        self.mesh = mp.solutions.face_mesh
 
-    connections = {
-        'tesselation': mesh.FACEMESH_TESSELATION,
-        'contours': mesh.FACEMESH_CONTOURS,
-        'ireses': mesh.FACEMESH_IRISES
-    }
+        self.available_connections = {
+            'tesselation': self.mesh.FACEMESH_TESSELATION,
+            'contours': self.mesh.FACEMESH_CONTOURS,
+            'ireses': self.mesh.FACEMESH_IRISES,
+            'lips': self.mesh.FACEMESH_LIPS
+        }
 
-    @classmethod
-    def draw(cls, connections, frame, landmark_list, **kwargs):
-        cls.drawer.draw_landmarks(
+    def __call__(self, connections, frame, landmark_list, **kwargs):
+        self.drawer.draw_landmarks(
             image=frame,
             landmark_list=landmark_list,
-            connections=cls.connections[connections],
+            connections=self.available_connections[connections],
             landmark_drawing_spec=None,
-            connection_drawing_spec=cls.drawer.DrawingSpec(**kwargs)
+            connection_drawing_spec=self.drawer.DrawingSpec(**kwargs)
         )

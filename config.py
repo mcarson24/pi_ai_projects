@@ -1,3 +1,4 @@
 CAMS = {
     'WEBCAM': 16
 }
+I2C_ADDRESS = 0x3c

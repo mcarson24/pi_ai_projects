@@ -22,7 +22,11 @@ if __name__ == '__main__':
 
     while True:
         try:
-            oled.canvas.draw().ellipse((bouncing_circle['x'] - bouncing_circle['radius'], bouncing_circle['y'] - bouncing_circle['radius'], bouncing_circle['x']  + bouncing_circle['radius'], bouncing_circle['y'] + bouncing_circle['radius']),
+            oled.canvas.draw().ellipse((bouncing_circle['x'] - bouncing_circle['radius'], 
+                                        bouncing_circle['y'] - bouncing_circle['radius'], 
+                                        bouncing_circle['x']  + bouncing_circle['radius'], 
+                                        bouncing_circle['y'] + bouncing_circle['radius']
+                                        ),
                                         outline=255,
                                         width=1,
                                         fill=255)

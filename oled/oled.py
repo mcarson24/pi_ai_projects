@@ -1,15 +1,14 @@
 import time
 import board
 import adafruit_ssd1306
+import config
 from PIL import Image, ImageDraw
 
 class OLEDDisplay():
-    I2C_ADDRESS = 0x3c
-
     def __init__(self, width, height):
         self.width = width
         self.height = height
-        self.display = adafruit_ssd1306.SSD1306_I2C(width, height, board.I2C(), addr=self.I2C_ADDRESS)
+        self.display = adafruit_ssd1306.SSD1306_I2C(width, height, board.I2C(), addr=config.I2C_ADDRESS)
         self.canvas = DrawCanvas(width, height)
 
     def show(self, seconds:int = 0):
