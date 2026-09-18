@@ -19,31 +19,26 @@ faceMesh = mp.solutions.face_mesh.FaceMesh(
     min_tracking_confidence=.5
 )
 
-faceDetect = mp.solutions.face_detection.FaceDetection(min_detection_confidence=.8)
-
 face_points = {
     'left_eyebrow_peak': 282,
     'right_eyebrow_peak': 52,
     'left_eye_upper': 386,
     'left_eye_lower': 373,
-    'left_eye_inner': 362,  # Inner corner of left eye
+    'left_eye_inner': 362,  
     'left_eye_center': 473,
     'right_eye_upper': 159,
     'right_eye_lower': 144,
-    'right_eye_inner': 133,  # Inner corner of right eye
+    'right_eye_inner': 133,   
     'right_eye_center': 468,
-    'mouth_left': 291,  # Left corner of mouth
-    'mouth_right': 61,  # Right corner of mouth
-    'upper_lip': 13,  # Upper lip center
-    'lower_lip': 14,  # Lower lip center
+    'mouth_left': 291,  
+    'mouth_right': 61,  
+    'upper_lip': 13,      
+    'lower_lip': 14,     
     'face_top': 10,
-    'face_bottom': 152
-}
-
-emotions = {
-    'happy': {
-        'mouth_distance': 160
-    }
+    'face_bottom': 152,
+    'nose_tip': 4,
+    'right_cheek': 234,
+    'left_cheek': 454
 }
 
 def face_height(points):
@@ -81,11 +76,9 @@ def run(camera):
                     })
                 )
     camera.canvases[0].show(frames_count=camera.frames_count)
-
 try:
     camera.joystick.servos.set(-20, -20)
     while True:
         camera.run(run)
 except CameraTerminated:
     camera.joystick.servos.reset()
-    pass
