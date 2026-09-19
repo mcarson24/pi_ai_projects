@@ -4,6 +4,8 @@ import config
 from objects.Canvas import *
 from objects.Objects import Circle, Text
 from Drawer import *
+import math 
+import operator
 
 INITIAL_WIDTH=1280
 INITIAL_HEIGHT=720
@@ -18,6 +20,13 @@ faceMesh = mp.solutions.face_mesh.FaceMesh(
     min_detection_confidence=.5,
     min_tracking_confidence=.5
 )
+
+class Emotion:
+    def __init__(self, operator, function, bound, statement):
+        self.operator = operator
+        self.function = function
+        self.bound = bound
+        self.statement = statement
 
 face_points = {
     'left_eyebrow_peak': 282,
@@ -44,16 +53,33 @@ face_points = {
 def face_height(points):
     return points[face_points['face_bottom']][1] - points[face_points['face_top']][1]
 
+def face_width(points):
+    return math.dist(points[face_points['left_cheek']], points[face_points['right_cheek']])
+
 def eyebrow_height(points):
-    left_height = ((points[face_points['left_eye_center']][1] - points[face_points['left_eye_upper']][1]) / face_height(points) * 100)
-    right_height = ((points[face_points['right_eye_center']][1] - points[face_points['right_eye_upper']][1]) /  face_height(points) * 100)
+    left_height = math.dist(points[face_points['left_eyebrow_peak']], points[face_points['left_eye_center']]) / face_height(points) * 100
+    right_height = math.dist(points[face_points['right_eyebrow_peak']], points[face_points['right_eye_center']]) /  face_height(points) * 100
     return (left_height + right_height) / 2
 
 def mouth_height(points):
-    return points[face_points['lower_lip']][1] - points[face_points['upper_lip']][1]
+    return math.dist(points[face_points['lower_lip']], points[face_points['upper_lip']])
 
 def mouth_width(points):
-    return points[face_points['mouth_left']][0] - points[face_points['mouth_right']][0]
+    return math.dist(points[face_points['mouth_left']], points[face_points['mouth_right']]) / face_width(points)
+
+emotions = {
+    'smile': Emotion(operator.gt, mouth_width, .38, 'Happy'),
+    'surprise': Emotion(operator.gt, eyebrow_height, 16, 'Surprised')
+}
+
+def getEmotions(points):
+    currentEmotions = []
+    for e in emotions:
+       emotion = emotions[e]
+       func = emotion.operator
+       if func(emotion.function(points), emotion.bound):
+           currentEmotions.append(emotion)
+    return currentEmotions
 
 def run(camera):
     camera.canvases[0].frame = camera.cam.capture_array()
@@ -75,6 +101,10 @@ def run(camera):
                         'fontScale': .85
                     })
                 )
+        emotions = getEmotions(points)
+        if len(emotions):
+            for emotion in emotions:
+                print(emotion.statement)
     camera.canvases[0].show(frames_count=camera.frames_count)
 try:
     camera.joystick.servos.set(-20, -20)
