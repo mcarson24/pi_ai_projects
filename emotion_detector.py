@@ -11,7 +11,7 @@ INITIAL_WIDTH=1280
 INITIAL_HEIGHT=720
 
 camera = Camera(config.CAMS['PICAM'],[
-    Canvas('Main', INITIAL_WIDTH, INITIAL_HEIGHT),
+    Canvas('Main', INITIAL_WIDTH, INITIAL_HEIGHT, [FPSDisplay()]),
 ])
 
 faceMesh = mp.solutions.face_mesh.FaceMesh(
@@ -76,8 +76,7 @@ def getEmotions(points):
     currentEmotions = []
     for e in emotions:
        emotion = emotions[e]
-       func = emotion.operator
-       if func(emotion.function(points), emotion.bound):
+       if emotion.operator(emotion.function(points), emotion.bound):
            currentEmotions.append(emotion)
     return currentEmotions
 
@@ -105,6 +104,8 @@ def run(camera):
         if len(emotions):
             for emotion in emotions:
                 print(emotion.statement)
+        else:
+            print('Neutral')
     camera.canvases[0].show(frames_count=camera.frames_count)
 try:
     camera.joystick.servos.set(-20, -20)
